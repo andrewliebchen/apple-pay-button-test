@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apple Pay Donate Button Test</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 40px;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-color: #f5f5f5;
+        }
+
+        #apple-pay-button-container {
+            /* Add your custom CSS styling here */
+            border: 2px dashed #ccc;
+            padding: 20px;
+            min-height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #apple-pay-button {
+            /* Add your custom CSS styling here */
+            /* Default dimensions to ensure visibility */
+            width: 200px;
+            height: 44px;
+            display: block;
+            /* Debug: temporary border to see if element space exists */
+            border: 2px solid red !important;
+            background-color: rgba(255, 0, 0, 0.1) !important;
+        }
+        
+        apple-pay-button {
+            /* Ensure the custom element itself is visible */
+            display: block;
+            min-width: 200px;
+            min-height: 44px;
+        }
+    </style>
+</head>
+<body>
+    <div id="apple-pay-button-container"></div>
+
+    <script>
+        const container = document.getElementById('apple-pay-button-container');
+        
+        if (window.ApplePaySession) {
+            console.log('ApplePaySession API is available');
+            console.log('canMakePayments:', ApplePaySession.canMakePayments());
+            
+            // Try creating the button element
+            const button = document.createElement('apple-pay-button');
+            button.id = 'apple-pay-button';
+            button.setAttribute('buttonstyle', 'black');
+            button.setAttribute('type', 'donate');
+            button.setAttribute('locale', 'en-US');
+            
+            container.appendChild(button);
+            console.log('Button element created and appended:', button);
+            console.log('Button attributes:', {
+                buttonstyle: button.getAttribute('buttonstyle'),
+                type: button.getAttribute('type'),
+                locale: button.getAttribute('locale')
+            });
+
+            button.addEventListener('click', function() {
+                console.log('Apple Pay button clicked');
+            });
+            
+            // Check if payments can be made for informational purposes
+            if (!ApplePaySession.canMakePayments()) {
+                console.log('Note: Apple Pay button is displayed for styling, but payments may not be configured.');
+            }
+            
+            // Debug: Check button dimensions and computed styles
+            setTimeout(() => {
+                const rect = button.getBoundingClientRect();
+                const styles = window.getComputedStyle(button);
+                console.log('Button dimensions:', {
+                    width: rect.width,
+                    height: rect.height,
+                    visible: rect.width > 0 && rect.height > 0
+                });
+                console.log('Button computed styles:', {
+                    display: styles.display,
+                    visibility: styles.visibility,
+                    opacity: styles.opacity,
+                    backgroundColor: styles.backgroundColor
+                });
+                
+                // Check if button has any children or shadow DOM
+                console.log('Button children:', button.children.length);
+                console.log('Button shadowRoot:', button.shadowRoot);
+            }, 500);
+        } else {
+            container.innerHTML = '<p style="color: red; padding: 20px;">Apple Pay is not available on this device/browser. The ApplePaySession API is not supported.</p>';
+            console.log('Apple Pay is not available on this device/browser.');
+        }
+    </script>
+</body>
+</html>
